@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gestureller.local/profiles.schema.json",
+  "title": "Gestureller Profile Configuration",
+  "type": "object",
+  "required": ["schema_version", "active_profile", "profiles", "settings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "active_profile": {"type": "string", "minLength": 1, "maxLength": 64},
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "app_match", "mappings"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1, "maxLength": 64},
+          "app_match": {"type": "array", "maxItems": 20, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+          "rhythm_mode": {"type": "boolean"},
+          "calibration_by_hand": {"type": "boolean"},
+          "calibration": {
+            "type": "object",
+            "properties": {
+              "left": {"$ref": "#/$defs/handCalibration"},
+              "right": {"$ref": "#/$defs/handCalibration"}
+            },
+            "additionalProperties": false
+          },
+          "mappings": {
+            "type": "object",
+            "required": ["pinch", "middle_pinch", "two_finger_up", "two_finger_down"],
+            "properties": {
+              "pinch": {"$ref": "#/$defs/action"}, "middle_pinch": {"$ref": "#/$defs/action"},
+              "two_finger_up": {"$ref": "#/$defs/action"}, "two_finger_down": {"$ref": "#/$defs/action"},
+              "thumb_up": {"$ref": "#/$defs/action"}, "thumb_left": {"$ref": "#/$defs/action"}, "thumb_right": {"$ref": "#/$defs/action"}
+            }, "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": ["cursor_smoothing", "pinch_threshold"],
+      "properties": {
+        "camera_index": {"type": "integer", "minimum": 0},
+        "writing_panel_opacity": {"type": "integer", "minimum": 30, "maximum": 100, "default": 60},
+        "message_background_opacity": {"type": "integer", "minimum": 30, "maximum": 100, "default": 100},
+        "camera_width": {"type": "integer", "minimum": 320},
+        "camera_height": {"type": "integer", "minimum": 240},
+        "target_fps": {"type": "integer", "minimum": 1, "maximum": 120},
+        "scroll_amount": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1},
+        "cursor_smoothing": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+        "cursor_sensitivity": {"type": "number", "minimum": 0.25, "maximum": 1.5},
+        "pinch_threshold": {"type": "number", "minimum": 0.01, "exclusiveMaximum": 2},
+        "pinch_release_threshold": {"type": "number", "exclusiveMinimum": 0.01, "maximum": 2},
+        "click_contact_threshold": {"type": "number", "minimum": 0.01, "exclusiveMaximum": 1, "default": 0.18},
+        "click_contact_release_threshold": {"type": "number", "exclusiveMinimum": 0.01, "maximum": 1, "default": 0.28},
+        "writing_pinch_threshold": {"type": "number", "minimum": 0.01, "exclusiveMaximum": 1},
+        "writing_pinch_release_threshold": {"type": "number", "exclusiveMinimum": 0.01, "maximum": 1},
+        "min_detection_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "min_tracking_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "interaction_margin": {"type": "number", "minimum": 0, "exclusiveMaximum": 0.45},
+        "auto_zoom": {"type": "boolean", "default": true},
+        "mirror_camera": {"type": "boolean"}, "show_landmarks": {"type": "boolean"},
+        "start_on_boot": {"type": "boolean"}, "minimize_to_tray": {"type": "boolean"},
+        "show_debug_overlay": {"type": "boolean"}, "quick_start_seen": {"type": "boolean"},
+        "performance_logging": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "handCalibration": {
+      "type": "object",
+      "properties": {
+        "index_on": {"$ref": "#/$defs/pinchCalibration"},
+        "index_off": {"$ref": "#/$defs/pinchCalibration"},
+        "index_base_on": {"$ref": "#/$defs/pinchCalibration"},
+        "index_base_off": {"$ref": "#/$defs/pinchCalibration"},
+        "middle_on": {"$ref": "#/$defs/pinchCalibration"},
+        "middle_off": {"$ref": "#/$defs/pinchCalibration"},
+        "rhythm_on": {"$ref": "#/$defs/pinchCalibration"},
+        "rhythm_off": {"$ref": "#/$defs/pinchCalibration"},
+        "hold_seconds": {"type": "number", "minimum": 0.15, "maximum": 0.8}
+      },
+      "additionalProperties": false
+    },
+    "pinchCalibration": {"type": "number", "minimum": 0.01, "maximum": 1.5},
+    "action": {"anyOf": [
+      {"enum": ["left_click", "right_click", "scroll_up", "scroll_down", "previous", "next", "enter", "back", "forward", "none"]},
+      {"type": "string", "minLength": 10, "maxLength": 89, "pattern": "^shortcut:[A-Za-z0-9+ ]+$"}
+    ]}
+  },
+  "$comment": "Runtime additionally checks shortcut grammar, on<off thresholds, printable/nonblank names and matches, profile key=name and active profile existence. Legacy fist/drag values are migrated before runtime validation."
+}

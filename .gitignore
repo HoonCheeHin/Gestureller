@@ -1,0 +1,17 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+build/
+dist/
+*.spec
+!packaging/Gestureller.spec
+tmp/
+/output/
+/.chart-data-*/
+/docs/presentation-guide.md
+/profiles.json
+/performance_report.txt

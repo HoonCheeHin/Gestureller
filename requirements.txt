@@ -1,0 +1,12 @@
+customtkinter>=5.2
+mediapipe==0.10.21
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+Pillow>=10.0
+psutil>=5.9
+pystray>=0.19.5,<0.20
+pywin32>=306; platform_system == "Windows"
+winrt-runtime>=3.2,<4; platform_system == "Windows"
+winrt-Windows.UI.Input.Inking>=3.2,<4; platform_system == "Windows"
+winrt-Windows.Foundation>=3.2,<4; platform_system == "Windows"
+winrt-Windows.Foundation.Collections>=3.2,<4; platform_system == "Windows"
